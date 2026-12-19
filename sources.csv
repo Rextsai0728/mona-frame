@@ -1,0 +1,4 @@
+file,source,license
+assets/painting.jpg + K0.jpg,https://commons.wikimedia.org/wiki/File:Mona_Lisa,_by_Leonardo_da_Vinci,_from_C2RMF_retouched.jpg,Public domain
+assets/K_empty.jpg,LaMa inpaint of the above (draft; to be replaced by Gemini K_empty),Derived from public domain
+assets/face_landmarker.task,https://storage.googleapis.com/mediapipe-models/face_landmarker/face_landmarker/float16/1/face_landmarker.task,Apache-2.0

@@ -1,0 +1,8 @@
+# 不公開：作者本人錄影、測試用攝影機檔、內部任務文件
+*.mov
+*.MOV
+IMG_*
+*.y4m
+_TASK_*.md
+_private/
+__pycache__/

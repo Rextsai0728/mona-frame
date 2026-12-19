@@ -1,0 +1,83 @@
+{
+  "stage": [
+    1920,
+    1080
+  ],
+  "paint_rect": [
+    735,
+    290,
+    449,
+    670
+  ],
+  "assets": {
+    "k0": "assets/K0.jpg",
+    "k_empty": "assets/K_empty.jpg",
+    "painting": "assets/painting.jpg",
+    "idle": "assets/idle.mp4",
+    "idle_rev": "assets/idle_rev.mp4",
+    "unstable": "assets/unstable.mp4",
+    "unstable_mask": "assets/unstable_mask.mp4",
+    "leave": "assets/leave.mp4",
+    "return": "assets/return.mp4"
+  },
+  "placeholder_seconds": {
+    "idle": 11,
+    "unstable": 15,
+    "leave": 6,
+    "return": 6
+  },
+  "mediapipe": {
+    "bundle": [
+      "vendor/tasks-vision/vision_bundle.mjs",
+      "https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.35/vision_bundle.mjs"
+    ],
+    "wasm": [
+      "vendor/tasks-vision/wasm",
+      "https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.35/wasm"
+    ],
+    "model": [
+      "assets/face_landmarker.task",
+      "https://storage.googleapis.com/mediapipe-models/face_landmarker/face_landmarker/float16/1/face_landmarker.task"
+    ]
+  },
+  "timing": {
+    "detect_on_s": 0.2,
+    "live_lost_s": 4.0,
+    "empty_lost_s": 5.0,
+    "idle_alone_s": 60.0,
+    "empty_hold_s": 4.0,
+    "omen_start_s": 12.0,
+    "unstable_at_s": 15.0,
+    "omen_max_delay_s": 0.4,
+    "zoom_in_s": 0.9,
+    "dissolve_s": 4.5
+  },
+  "mimic": {
+    "expr_gain": 0.85,
+    "rot_gain": 0.6,
+    "max_yaw_deg": 14,
+    "max_pitch_deg": 10,
+    "max_roll_deg": 12,
+    "smooth": 0.55,
+    "mirror": true
+  },
+  "text": {
+    "green": [
+      "你在看我嗎",
+      "我在畫裡等了五百年",
+      "每一雙眼睛都帶走一點我",
+      "我學你的臉 你學誰的臉",
+      "框是牆 也是窗"
+    ],
+    "red": [
+      "看我",
+      "痛",
+      "help",
+      "放我出去"
+    ],
+    "_note": "以上句子是暫代文字，正式內容請作者提供（Gemini 草擬、作者審）。"
+  },
+  "audio": {
+    "master": 0.8
+  }
+}
