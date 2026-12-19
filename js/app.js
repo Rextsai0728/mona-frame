@@ -7,6 +7,7 @@
 import { GL, viewForRect, lerpView } from "./gl.js";
 import { Rain } from "./rain.js";
 import { Sound } from "./audio.js";
+import { Voice } from "./voice.js";
 import { loadVision, FaceTracker, Puppet } from "./mimic.js";
 
 const $ = (id) => document.getElementById(id);
@@ -64,6 +65,10 @@ async function main() {
   const gl = new GL($("gl"), W, H);
   const rain = new Rain($("fx"), cfg);
   const sound = new Sound(cfg.audio?.master ?? 0.8);
+  const voice = new Voice(cfg.voice, sound, $("sub"));
+  const VI = cfg.voice?.idle_every_s || [14, 24];
+  let said = new Set(), nextIdleSay = 0;
+  const sayOnce = (k, mode) => { if (said.has(k)) return; if (voice.say(k, mode)) said.add(k); };
   const status = (s) => { $("load").textContent = s; };
 
   // ---- 素材 ----
@@ -117,7 +122,11 @@ async function main() {
   const ID = [1, 0, 0];
 
   function go(s) {
-    state = s; st0 = now();
+    state = s; st0 = now(); said = new Set();
+    if (s === "CAUGHT") voice.say("caught");
+    if (s === "RETURN") voice.say("return");
+    if (s === "DISSOLVE") voice.say("dissolve", "broken");
+    if (s === "IDLE") nextIdleSay = now() + 4 + Math.random() * 4;
     if (s === "IDLE") clips.idle.play(0, 1);
     if (s === "LEAVE") clips.leave.play(0, 1);
     if (s === "RETURN") clips.ret.play(0, present ? 2 : 1);
@@ -185,6 +194,7 @@ async function main() {
           const b = 0.004 * Math.sin(t * 0.8);
           base = texK0; view = [1 + b, -b * W / 2, -b * H / 2];
         }
+        if (!present && t > nextIdleSay && !voice.speaking()) { voice.say("idle"); nextIdleSay = t + VI[0] + Math.random() * (VI[1] - VI[0]); }
         if (present) enterCaught();
         else if (t - Math.max(lastSeen, st0) > T.idle_alone_s) go("LEAVE");
         break;
@@ -209,7 +219,11 @@ async function main() {
       case "LIVE": {
         view = zoomView; base = texK0; drawPaint = 1; warp = true;
         const lt = t - liveT0;
-        if (newPerson) { liveT0 = t; puppet.resetNeutral(); }
+        if (newPerson) { liveT0 = t; puppet.resetNeutral(); said = new Set(); }
+        if (lt > 0.6) sayOnce("live_0");
+        if (lt > 4.5 && !voice.speaking()) sayOnce("live_4");
+        if (lt > 8.5 && !voice.speaking()) sayOnce("live_8");
+        if (lt > T.omen_start_s) sayOnce("omen");
         // 預兆：12 秒起慢半拍、偶爾卡一下
         const omen = ramp(lt, T.omen_start_s, T.unstable_at_s);
         if (omen > 0 && Math.random() < dt * (0.6 + omen * 1.5)) puppet.freeze(t, 0.08 + Math.random() * 0.15 * omen);
@@ -247,6 +261,9 @@ async function main() {
         gl.glitch = ramp(u, 7.5, 13) * 0.6;
         snd = { drone: 0.25 + ramp(u, 0, 10) * 0.65, noise: 0.05 + ramp(u, 2, 13) * 0.65, wind: 0, glitch: 0.5 + ramp(u, 2, 13) * 6, bright: ramp(u, 5, 13) };
         if (u >= 13) { snd.noise *= 0.6; }
+        if (u >= 1) sayOnce("unstable_1", "broken");
+        if (u >= 8) sayOnce("unstable_8", "broken");
+        if (voice.speaking()) { snd.noise *= 0.45; snd.drone *= 0.7; }   // 她說話時壓低雜訊，聽得清楚
         if (clips.unstable.ended()) go("DISSOLVE");
         break;
       }
@@ -265,6 +282,7 @@ async function main() {
         view = ID; base = texEmpty;
         rainP.thin = 1;
         snd = { drone: 0.04, noise: 0, wind: 0.8, glitch: 0.05, bright: 0 };
+        if (s > 3) sayOnce("empty");
         if (!present && t - lastSeen > T.empty_lost_s) go("RETURN");
         break;
       }
@@ -320,6 +338,7 @@ async function main() {
         (state === "LIVE" ? ` | 互動 ${(t - liveT0).toFixed(1)}s` : "") +
         ` | 攝影機 ${tracker && tracker.ok ? "開" : "關"} | 模仿 ${puppet.ready ? "可" : "不可"}` +
         `\n影片：` + Object.entries(clips).map(([k, c]) => `${k}${c.ok ? "✓" : "（暫代）"}`).join(" ") +
+        `\n語音 ${voice.loaded}/${voice.total}${voice.speaking() ? "（說話中）" : ""}` +
         (visionErr ? `\n偵測錯誤：${visionErr}` : "");
     }
     requestAnimationFrame(frame);
@@ -331,6 +350,7 @@ async function main() {
   $("start").addEventListener("click", async () => {
     $("intro").classList.add("hide");
     sound.start();
+    voice.load().then(() => console.log(`voice ${voice.loaded}/${voice.total}`));
     try { await document.documentElement.requestFullscreen?.(); } catch (e) { }
     await visionReady;
     if (tracker) {
@@ -351,6 +371,7 @@ async function main() {
     const k = e.key.toLowerCase();
     if (k === "f") { if (document.fullscreenElement) document.exitFullscreen(); else document.documentElement.requestFullscreen?.().catch(() => { }); }
     else if (k === "d") { debug = !debug; $("hud").classList.toggle("on", debug); }
+    else if (k === "c") toast(voice.toggleSub() ? "字幕：開" : "字幕：關");
     else if (k === "m") toast(sound.toggleMute() ? "靜音" : "聲音開");
     else if (k === "s") { simPresent = !simPresent; toast(simPresent ? "模擬：有人" : "模擬：沒人"); }
     else if (k === "a") { autoDemo = !autoDemo; if (!autoDemo) simPresent = false; toast(autoDemo ? "自動展示：開" : "自動展示：關"); }

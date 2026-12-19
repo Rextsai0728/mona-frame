@@ -28,6 +28,12 @@
   #toast { position: fixed; left: 50%; bottom: 28px; transform: translateX(-50%); z-index: 4; background: rgba(0,0,0,.7);
     padding: 8px 16px; border-radius: 999px; font-size: 14px; opacity: 0; transition: opacity .3s; pointer-events: none; }
   #toast.on { opacity: 1; }
+  #sub { position: fixed; left: 50%; bottom: 6vh; transform: translateX(-50%); z-index: 3; max-width: 80vw; text-align: center;
+    font-size: clamp(18px, 2.6vw, 34px); letter-spacing: .08em; color: #f2ead8; text-shadow: 0 2px 8px #000, 0 0 2px #000;
+    opacity: 0; transition: opacity .4s; pointer-events: none; font-family: "Songti TC", "PMingLiU", "Noto Serif TC", serif; }
+  #sub.on { opacity: 1; }
+  #sub.broken { color: #9dffb5; animation: subGlitch .12s steps(2) infinite; }
+  @keyframes subGlitch { 50% { transform: translateX(calc(-50% + 3px)); text-shadow: -3px 0 #ff3b3b, 3px 0 #3bffd0; } }
   @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; } }
 </style>
 </head>
@@ -44,11 +50,12 @@
     <p>請允許瀏覽器使用攝影機，靠近一點，她就會看見你。</p>
     <button id="start" disabled>點一下開始</button>
     <div id="load">載入中…</div>
-    <div id="keys">F 全螢幕　M 靜音　D 顯示狀態　S 模擬有人　A 自動展示　1–6 直接跳段落</div>
+    <div id="keys">F 全螢幕　M 靜音　D 顯示狀態　S 模擬有人　A 自動展示　C 字幕　1–6 直接跳段落</div>
   </div>
 </div>
 <div id="hud"></div>
 <div id="toast"></div>
+<div id="sub" aria-live="polite"></div>
 
 <script src="vendor/delaunator.min.js"></script>
 <script type="module" src="js/app.js"></script>
